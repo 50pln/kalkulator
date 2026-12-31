@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 
 namespace KalkulatorBetonu;
@@ -23,7 +24,7 @@ internal sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         MinimizeBox = true;
-        ClientSize = new Size(520, 550);
+        ClientSize = new Size(520, 575);
         Font = new Font("Segoe UI", 10F);
         BackColor = Color.FromArgb(245, 247, 250);
 
@@ -143,12 +144,26 @@ internal sealed class MainForm : Form
             ForeColor = Color.FromArgb(83, 96, 112),
             Location = new Point(35, 525)
         };
+        var copyright = new LinkLabel
+        {
+            Text = "© Michał Majerczyk",
+            AutoSize = true,
+            Location = new Point(35, 552),
+            LinkColor = Color.FromArgb(83, 96, 112),
+            AccessibleName = "Strona Michała Majerczyka"
+        };
+        copyright.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo
+        {
+            FileName = "https://www.sp9pln.pl",
+            UseShellExecute = true
+        });
 
         Controls.Add(title);
         Controls.Add(description);
         Controls.Add(card);
         Controls.Add(_status);
         Controls.Add(formula);
+        Controls.Add(copyright);
         _strengthInput.TextChanged += HandleInputChanged;
         _strengthInput.KeyPress += HandleDigitAfterCompletedValue;
         AcceptButton = null;
