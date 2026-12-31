@@ -13,6 +13,12 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "Kalkulator ściskania betonu";
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "app.ico");
+        if (File.Exists(iconPath))
+        {
+            Icon = new Icon(iconPath);
+        }
+
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
