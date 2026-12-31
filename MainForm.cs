@@ -8,6 +8,7 @@ internal sealed class MainForm : Form
     private readonly TextBox _strengthInput = new();
     private readonly Label _forceOutput = new();
     private readonly Label _status = new();
+    private bool _formattingInput;
 
     public MainForm()
     {
@@ -53,7 +54,7 @@ internal sealed class MainForm : Form
         _strengthInput.Location = new Point(20, 50);
         _strengthInput.Size = new Size(300, 32);
         _strengthInput.Font = new Font("Segoe UI", 16F);
-        _strengthInput.Text = "30";
+        _strengthInput.Text = "30,00";
         _strengthInput.AccessibleName = "Wytrzymałość w MPa";
         var unit = new Label
         {
@@ -100,9 +101,29 @@ internal sealed class MainForm : Form
         Controls.Add(card);
         Controls.Add(_status);
         Controls.Add(formula);
-        _strengthInput.TextChanged += (_, _) => Recalculate();
+        _strengthInput.TextChanged += HandleInputChanged;
         _strengthInput.KeyPress += HandleDigitAfterCompletedValue;
         AcceptButton = null;
+        Recalculate();
+    }
+
+    private void HandleInputChanged(object? sender, EventArgs e)
+    {
+        if (_formattingInput)
+        {
+            return;
+        }
+
+        var value = _strengthInput.Text;
+        if (value.Length == 2 && value.All(char.IsDigit)
+            && _strengthInput.SelectionStart == value.Length)
+        {
+            _formattingInput = true;
+            _strengthInput.Text = $"{value},";
+            _strengthInput.SelectionStart = _strengthInput.TextLength;
+            _formattingInput = false;
+        }
+
         Recalculate();
     }
 
@@ -133,8 +154,12 @@ internal sealed class MainForm : Form
     private void Recalculate()
     {
         var text = _strengthInput.Text.Trim();
-        if (!decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var strength)
-            && !decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out strength))
+        var normalizedText = text.Replace(',', '.');
+        if (!decimal.TryParse(
+                normalizedText,
+                NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out var strength))
         {
             ShowInputError("Wpisz poprawną wartość liczbową.");
             return;
